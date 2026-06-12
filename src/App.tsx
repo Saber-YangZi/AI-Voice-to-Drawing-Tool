@@ -4,8 +4,12 @@ import { VoiceStatus } from './components/VoiceStatus'
 import { CommandHistory } from './components/CommandHistory'
 import { HelpPanel } from './components/HelpPanel'
 import { TextCommandInput } from './components/TextCommandInput'
+import { AIGeneratedImage } from './components/AIGeneratedImage'
+import { LoadingIndicator } from './components/LoadingIndicator'
+import { APIConfigGuide } from './components/APIConfigGuide'
 import { useVoiceRecognition } from './hooks/useVoiceRecognition'
 import { parseCommand } from './utils/commandParser'
+import { generateImage, enhancePrompt, isAPIConfigured } from './services/imageGenerationService'
 import type { Shape, ShapeType } from './types'
 
 interface CommandRecord {
@@ -20,11 +24,39 @@ function App() {
   const [currentTool, setCurrentTool] = useState<ShapeType>('line')
   const [redoStack, setRedoStack] = useState<Shape[][]>([])
 
-  const handleCommand = useCallback((text: string) => {
+  // AI绘图相关状态
+  const [aiImageUrl, setAiImageUrl] = useState<string | null>(null)
+  const [aiPrompt, setAiPrompt] = useState<string>('')
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [generationError, setGenerationError] = useState<string | null>(null)
+
+  const handleCommand = useCallback(async (text: string) => {
     setCommands((prev) => [{ text, timestamp: new Date() }, ...prev])
 
     const action = parseCommand(text)
     if (!action) {
+      return
+    }
+
+    // 处理AI绘图命令
+    if (action.type === 'aiDraw' && action.prompt) {
+      setIsGenerating(true)
+      setGenerationError(null)
+      setAiPrompt(action.prompt)
+
+      // 增强提示词
+      const enhancedPrompt = enhancePrompt(action.prompt)
+
+      const result = await generateImage({ prompt: enhancedPrompt })
+
+      setIsGenerating(false)
+
+      if (result.success && result.imageUrl) {
+        setAiImageUrl(result.imageUrl)
+        setAiPrompt(enhancedPrompt)
+      } else {
+        setGenerationError(result.error || '生成失败')
+      }
       return
     }
 
@@ -40,6 +72,8 @@ function App() {
       case 'clear':
         setRedoStack((prev) => [shapes, ...prev])
         setShapes([])
+        setAiImageUrl(null)
+        setAiPrompt('')
         break
 
       case 'undo':
@@ -187,7 +221,31 @@ function App() {
                 borderRadius: '12px',
               }}
             >
-              <DrawingCanvas shapes={shapes} />
+              {isGenerating ? (
+                <LoadingIndicator message="正在使用AI生成图像，请稍候..." />
+              ) : aiImageUrl ? (
+                <AIGeneratedImage imageUrl={aiImageUrl} prompt={aiPrompt} />
+              ) : !isAPIConfigured() ? (
+                <APIConfigGuide />
+              ) : (
+                <>
+                  {generationError && (
+                    <div
+                      style={{
+                        padding: '16px',
+                        backgroundColor: '#fff',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+                        color: '#d32f2f',
+                        marginBottom: '20px',
+                      }}
+                    >
+                      <strong>生成失败：</strong>{generationError}
+                    </div>
+                  )}
+                  <DrawingCanvas shapes={shapes} />
+                </>
+              )}
             </div>
 
             <div

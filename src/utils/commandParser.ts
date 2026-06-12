@@ -38,6 +38,29 @@ const SHAPE_MAP: Record<string, ShapeType> = {
 export function parseCommand(text: string): DrawingAction | null {
   const trimmedText = text.toLowerCase().trim()
 
+  // 检查是否需要使用AI绘图
+  const isAIDraw = trimmedText.includes('ai画') ||
+                   trimmedText.includes('ai生成') ||
+                   trimmedText.includes('智能画') ||
+                   trimmedText.includes('生成图') ||
+                   trimmedText.includes('画个') && !trimmedText.includes('canvas') ||
+                   trimmedText.includes('生成一幅') ||
+                   trimmedText.includes('生成一张')
+
+  if (isAIDraw) {
+    // 提取AI绘图提示词
+    let prompt = trimmedText
+      .replace(/ai画|ai生成|智能画|生成图|生成一幅|生成一张/g, '')
+      .trim()
+
+    if (prompt) {
+      return {
+        type: 'aiDraw',
+        prompt: prompt,
+      } as DrawingAction
+    }
+  }
+
   if (trimmedText.includes('清除') || trimmedText.includes('清空') || trimmedText.includes('擦除')) {
     return { type: 'clear' }
   }
@@ -250,5 +273,9 @@ export function getCommandHelp(): string[] {
     '画太阳 / 画房子 / 画大树',
     '画彩虹 / 画小船 / 画山',
     '画风景（随机风景）',
+    // AI绘图
+    'AI画小猫 / AI生成风景图',
+    '智能画一个可爱的小女孩',
+    '画个蓝天白云',
   ]
 }

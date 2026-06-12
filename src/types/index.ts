@@ -25,10 +25,11 @@ export interface Shape {
 }
 
 export interface DrawingAction {
-  type: 'draw' | 'clear' | 'undo' | 'redo' | 'selectColor' | 'selectTool' | 'resize'
+  type: 'draw' | 'clear' | 'undo' | 'redo' | 'selectColor' | 'selectTool' | 'resize' | 'aiDraw'
   shape?: Shape
   color?: string
   tool?: ShapeType
+  prompt?: string // AI绘图的提示词
 }
 
 export interface VoiceCommand {
