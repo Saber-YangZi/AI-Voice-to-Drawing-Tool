@@ -21,6 +21,13 @@ export function DrawingCanvas({ shapes }: DrawingCanvasProps) {
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     shapes.forEach((shape) => {
+      // 处理复杂绘图（动物、人像、风景）
+      if (shape.instructions && shape.instructions.length > 0) {
+        drawComplexShape(ctx, shape)
+        return
+      }
+
+      // 处理基本形状
       ctx.beginPath()
       ctx.strokeStyle = shape.color
       ctx.lineWidth = shape.strokeWidth
@@ -92,4 +99,84 @@ export function DrawingCanvas({ shapes }: DrawingCanvasProps) {
       }}
     />
   )
+}
+
+// 绘制复杂图形的函数
+function drawComplexShape(ctx: CanvasRenderingContext2D, shape: Shape) {
+  if (!shape.instructions) return
+
+  const offsetX = 300 // X轴偏移，使图形居中
+  const offsetY = 150 // Y轴偏移
+
+  shape.instructions.forEach((instruction) => {
+    // 应用颜色和线宽
+    if (instruction.color) {
+      ctx.strokeStyle = instruction.color
+    } else {
+      ctx.strokeStyle = shape.color
+    }
+
+    if (instruction.fillColor) {
+      ctx.fillStyle = instruction.fillColor
+    } else {
+      ctx.fillStyle = shape.fill || shape.color
+    }
+
+    if (instruction.lineWidth) {
+      ctx.lineWidth = instruction.lineWidth
+    } else {
+      ctx.lineWidth = shape.strokeWidth
+    }
+
+    const params = instruction.params.map((p, i) => {
+      // 奇数位为x坐标（0, 2, 4...），偶数位为y坐标（1, 3, 5...）
+      return i % 2 === 0 ? p + offsetX : p + offsetY
+    })
+
+    switch (instruction.type) {
+      case 'moveTo':
+        ctx.beginPath()
+        ctx.moveTo(params[0], params[1])
+        break
+      case 'lineTo':
+        ctx.lineTo(params[0], params[1])
+        break
+      case 'arc':
+        ctx.beginPath()
+        ctx.arc(params[0], params[1], params[2], params[3], params[4], Boolean(params[5]))
+        if (instruction.fillColor) {
+          ctx.fill()
+        }
+        ctx.stroke()
+        break
+      case 'ellipse':
+        ctx.beginPath()
+        ctx.ellipse(params[0], params[1], params[2], params[3], params[4], params[5], params[6])
+        if (instruction.fillColor) {
+          ctx.fill()
+        }
+        ctx.stroke()
+        break
+      case 'bezierCurveTo':
+        ctx.bezierCurveTo(params[0], params[1], params[2], params[3], params[4], params[5])
+        break
+      case 'rect':
+        ctx.beginPath()
+        ctx.rect(params[0], params[1], params[2], params[3])
+        if (instruction.fillColor) {
+          ctx.fill()
+        }
+        ctx.stroke()
+        break
+      case 'closePath':
+        ctx.closePath()
+        break
+      case 'fill':
+        ctx.fill()
+        break
+      case 'stroke':
+        ctx.stroke()
+        break
+    }
+  })
 }

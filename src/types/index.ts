@@ -1,8 +1,16 @@
-export type ShapeType = 'line' | 'rectangle' | 'circle' | 'triangle' | 'ellipse'
+export type ShapeType = 'line' | 'rectangle' | 'circle' | 'triangle' | 'ellipse' | 'animal' | 'portrait' | 'landscape'
 
 export interface Point {
   x: number
   y: number
+}
+
+export interface DrawingInstruction {
+  type: 'moveTo' | 'lineTo' | 'arc' | 'ellipse' | 'bezierCurveTo' | 'fill' | 'stroke' | 'rect' | 'closePath'
+  params: number[]
+  color?: string
+  fillColor?: string
+  lineWidth?: number
 }
 
 export interface Shape {
@@ -12,6 +20,8 @@ export interface Shape {
   strokeWidth: number
   points: Point[]
   fill?: string
+  name?: string // 复杂图形的名称，如"小猫"、"太阳"等
+  instructions?: DrawingInstruction[] // 复杂图形的绘制指令
 }
 
 export interface DrawingAction {

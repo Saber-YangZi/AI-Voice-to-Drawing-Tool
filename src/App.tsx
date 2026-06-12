@@ -3,6 +3,7 @@ import { DrawingCanvas } from './components/DrawingCanvas'
 import { VoiceStatus } from './components/VoiceStatus'
 import { CommandHistory } from './components/CommandHistory'
 import { HelpPanel } from './components/HelpPanel'
+import { TextCommandInput } from './components/TextCommandInput'
 import { useVoiceRecognition } from './hooks/useVoiceRecognition'
 import { parseCommand } from './utils/commandParser'
 import type { Shape, ShapeType } from './types'
@@ -161,6 +162,8 @@ function App() {
           </button>
         </div>
 
+        <TextCommandInput onSubmit={handleCommand} />
+
         <div
           style={{
             display: 'grid',
@@ -218,6 +221,9 @@ function App() {
                     circle: '圆形',
                     triangle: '三角形',
                     ellipse: '椭圆',
+                    animal: '动物',
+                    portrait: '人像',
+                    landscape: '风景',
                   }[currentTool]}
                 </span>
               </div>
