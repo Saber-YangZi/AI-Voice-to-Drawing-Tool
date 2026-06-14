@@ -1,41 +1,32 @@
-export type ShapeType = 'line' | 'rectangle' | 'circle' | 'triangle' | 'ellipse' | 'animal' | 'portrait' | 'landscape'
-
-export interface Point {
-  x: number
-  y: number
+export interface GenerateImageRequest {
+  prompt: string;
+  size?: '512x512' | '1024x1024' | '1024x1536';
+  style?: string;
 }
 
-export interface DrawingInstruction {
-  type: 'moveTo' | 'lineTo' | 'arc' | 'ellipse' | 'bezierCurveTo' | 'fill' | 'stroke' | 'rect' | 'closePath'
-  params: number[]
-  color?: string
-  fillColor?: string
-  lineWidth?: number
+export interface ModifyImageRequest {
+  imageUrl: string;
+  prompt: string;
+  changeType?: 'replace' | 'add' | 'remove';
+  maskPrompt?: string;
 }
 
-export interface Shape {
-  id: string
-  type: ShapeType
-  color: string
-  strokeWidth: number
-  points: Point[]
-  fill?: string
-  name?: string // 复杂图形的名称，如"小猫"、"太阳"等
-  instructions?: DrawingInstruction[] // 复杂图形的绘制指令
+export interface GenerateImageResponse {
+  success: boolean;
+  imageUrl?: string;
+  error?: string;
 }
 
-export interface DrawingAction {
-  type: 'draw' | 'clear' | 'undo' | 'redo' | 'selectColor' | 'selectTool' | 'resize' | 'aiDraw'
-  shape?: Shape
-  color?: string
-  tool?: ShapeType
-  prompt?: string // AI绘图的提示词
+export interface ImageHistoryItem {
+  id: string;
+  prompt: string;
+  imageUrl: string;
+  createdAt: string;
 }
 
-export interface VoiceCommand {
-  text: string
-  action: DrawingAction
-  confidence: number
+export interface SpeechRecognitionState {
+  isListening: boolean;
+  transcript: string;
+  isFinished: boolean;
+  error?: string;
 }
-
-export type RecognitionStatus = 'idle' | 'listening' | 'processing' | 'error'

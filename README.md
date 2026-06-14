@@ -1,65 +1,70 @@
-# AI Voice to Drawing Tool
+# AI语音绘图工具
 
-一款纯语音控制的AI绘图工具，用户无需使用鼠标或键盘，仅通过语音指令即可完成绘图创作。支持Canvas绘图和AI图像生成两种模式。
+一款基于语音识别的智能图像生成工具，支持通过语音或文字输入描述，自动调用AI生成或修改图像。
 
-## ✨ 功能特点
+项目效果的视频链接：<https://pan.quark.cn/s/114a90abf030>
 
-- **语音识别**：基于 Web Speech API 实现实时语音识别
-- **文字输入**：支持文字命令输入，麦克风故障时的完美替代方案
-- **Canvas 绘图**：支持多种图形绘制（直线、矩形、圆形、椭圆、三角形）
-- **复杂图形**：支持动物、人像、风景等复杂图形绘制
-- **AI图像生成**：集成通义千问API，生成高质量AI图像
-- **智能指令解析**：支持自然语言指令，如"画红色圆形"、"清除画布"
-- **实时状态反馈**：显示语音识别状态和指令历史
-- **撤销/重做**：支持绘图操作的撤销和重做
-- **多颜色支持**：支持多种颜色选择（红、绿、蓝、黄、黑，白、橙、紫、粉、灰）
-- **图像编辑**：支持放大、缩小、保存、全屏查看等图像编辑功能
+技术文档可见DESIGN.md文件
 
-## 🚀 AI图像生成功能
+## 功能特性
 
-### 启用AI绘图
+### 核心功能
 
-AI图像生成功能需要配置阿里云百炼API密钥：
+- **语音生成图像**：通过语音识别技术，将用户的语音描述转换为图像
+- **图像智能修改**：基于已有图像，通过语音指令进行局部或全局修改
+- **提示词增强**：集成LLM自动优化语音识别结果，生成更精准的图像描述
+- **历史记录管理**：自动保存生成历史，支持快速回溯和复用
+- **图像编辑工具**：提供缩放、旋转、亮度/对比度调节等基础编辑功能
 
-1. 访问 [阿里云百炼平台](https://bailian.console.aliyun.com/)
-2. 注册/登录阿里云账号
-3. 开通"图像生成"服务
-4. 获取API密钥
+### 技术亮点
 
-### 配置环境变量
+- 纯前端实现，无需后端服务
+- 智能CORS代理方案，解决跨域访问问题
+- 支持同步/异步两种API响应模式
+- 完整的错误处理和用户反馈
 
-在项目根目录创建 `.env` 文件：
+## 技术栈
 
-```env
-VITE_DASHSCOPE_API_KEY=your_api_key_here
+| 分类   | 技术                    |
+| ---- | --------------------- |
+| 前端框架 | React 18 + TypeScript |
+| 构建工具 | Vite 6                |
+| 样式方案 | TailwindCSS 3         |
+| 语音识别 | Web Speech API        |
+| AI引擎 | 阿里云通义万相 (DashScope)   |
+| 状态管理 | React Hooks           |
+| 图标库  | Lucide React          |
+
+## 项目结构
+
+```
+├── src/
+│   ├── api/
+│   │   └── imageApi.ts          # 通义万相API调用
+│   ├── components/
+│   │   ├── VoiceInput.tsx       # 语音输入组件
+│   │   ├── ImageDisplay.tsx    # 图像展示与编辑
+│   │   ├── LoadingSpinner.tsx  # 加载动画
+│   │   └── HistoryPanel.tsx    # 历史记录面板
+│   ├── hooks/
+│   │   └── useSpeechRecognition.ts  # 语音识别Hook
+│   ├── lib/
+│   │   └── promptEnhancer.ts    # 提示词增强模块
+│   ├── types/
+│   │   └── index.ts             # TypeScript类型定义
+│   ├── App.tsx                  # 主应用组件
+│   └── main.tsx                 # 应用入口
+├── proxy-server.cjs              # CORS代理服务器
+├── vite.config.ts               # Vite配置
+└── package.json                 # 项目依赖
 ```
 
-重启开发服务器使配置生效。
+## 快速开始
 
-### 使用AI绘图
+### 环境要求
 
-配置完成后，可以使用以下命令：
-
-- `AI画小猫` - 生成可爱的小猫图像
-- `AI生成风景图` - 生成风景图像
-- `智能画一个可爱的小女孩` - 生成特定描述的图像
-- `画个蓝天白云` - 生成自然风景
-
-## 🛠️ 技术栈
-
-- **前端框架**：React 18 + TypeScript
-- **构建工具**：Vite 5
-- **语音识别**：Web Speech API (webkitSpeechRecognition)
-- **绘图引擎**：Canvas API
-- **样式**：CSS3
-
-## 📦 安装与运行
-
-### 前置要求
-
-- Node.js >= 18.0.0
-- npm >= 9.0.0
-- 支持 Web Speech API 的浏览器（推荐 Chrome）
+- Node.js 18+
+- npm 9+
 
 ### 安装依赖
 
@@ -67,111 +72,144 @@ VITE_DASHSCOPE_API_KEY=your_api_key_here
 npm install
 ```
 
-### 开发模式
+### 配置API密钥
+
+创建 `.env` 文件，添加阿里云通义万相API密钥：
+
+```env
+VITE_WANXIANG_API_KEY=your_api_key_here
+```
+
+API密钥获取方式：
+
+1. 登录阿里云控制台
+2. 开通通义万相服务
+3. 创建API密钥
+
+### 启动开发服务器
 
 ```bash
+# 启动代理服务器（终端1）
+node proxy-server.cjs
+
+# 启动开发服务器（终端2）
 npm run dev
 ```
 
-### 生产构建
+访问 <http://localhost:5173> 即可使用。
+
+### 构建生产版本
 
 ```bash
 npm run build
 ```
 
-### 预览构建结果
+构建产物将输出到 `dist` 目录。
 
-```bash
-npm run preview
+## 使用说明
+
+### 基本操作
+
+1. **首次使用**：直接输入文字描述或点击麦克风进行语音输入
+2. **生成图像**：描述你想要的图像内容，如"一幅日落时分的海边风景画"
+3. **修改图像**：图像生成后，系统自动切换到修改模式，可继续语音指令修改
+4. **编辑工具**：使用底部工具栏进行缩放、旋转、亮度/对比度调节
+5. **查看历史**：右侧面板显示所有生成记录，点击可快速加载
+
+### 语音输入
+
+- 点击麦克风图标开始录音
+- 再次点击或说完后自动停止
+- 支持连续对话和长句识别
+- 自动修正常见语音识别错误
+
+### 修改模式
+
+生成图像后，可使用以下类型的指令：
+
+- **局部修改**："把天空改成蓝色"、"添加一只猫"
+- **风格调整**："变成水彩画风格"、"添加油画效果"
+- **整体变换**："变成夜景"、"变成冬天场景"
+
+## API文档
+
+### 通义万相API
+
+本项目使用阿里云通义万相API进行图像生成和修改：
+
+**图像生成**
+
+- 端点：`/api/dashscope/api/v1/services/aigc/text2image/image-synthesis`
+- 模型：`wanx2.1-t2i-turbo`
+
+**图像修改**
+
+- 端点：`/api/dashscope/api/v1/services/aigc/image2image/image-synthesis`
+- 模型：`wanx2.1-imageedit`
+- 功能：`description_edit`
+
+详细API文档：[通义万相API文档](https://help.aliyun.com/zh/dashscope/)
+
+## 常见问题
+
+### 图像无法显示
+
+**问题**：生成的图像URL可以获取，但浏览器无法显示
+
+**解决方案**：
+
+1. 确保代理服务器已启动：`node proxy-server.cjs`
+2. 检查浏览器控制台是否有CORS错误
+3. 确认API密钥配置正确且有效
+
+### 语音识别不工作
+
+**问题**：点击麦克风没有反应或无法识别
+
+**解决方案**：
+
+1. 确认使用Chrome/Edge等支持Web Speech API的浏览器
+2. 检查浏览器是否授权麦克风权限
+3. 确保网络连接正常
+
+### API调用失败
+
+**问题**：提示API Key无效或请求失败
+
+**解决方案**：
+
+1. 确认`.env`文件中API Key格式正确
+2. 检查通义万相服务是否已开通
+3. 确认账户余额充足（部分API需要付费）
+4. 查看控制台具体错误信息
+
+## 开发指南
+
+### 添加新的AI模型
+
+在 `src/api/imageApi.ts` 中添加新的API函数：
+
+```typescript
+export const generateWithNewModel = async (
+  request: GenerateImageRequest,
+  apiKey: string
+): Promise<GenerateImageResponse> => {
+  // 实现新的API调用逻辑
+};
 ```
 
-## 🎯 使用说明
+### 自定义语音识别
 
-1. 打开应用后，点击「开始聆听」按钮启动语音识别
-2. 允许浏览器访问麦克风权限
-3. 说出绘图指令，例如：
-   - "画一条直线"
-   - "画一个红色的圆形"
-   - "画黄色矩形"
-   - "清除画布"
-4. 系统会自动识别指令并在画布上绘制图形
+修改 `src/hooks/useSpeechRecognition.ts` 可自定义：
 
-## 🗣️ 支持的语音指令
+- 识别语言设置
+- 中间结果回调
+- 置信度阈值
 
-### 绘图指令
-- `画直线` / `画矩形` / `画圆形` / `画椭圆` / `画三角形`
-- `画红色直线` / `画蓝色圆形` / `画黄色矩形`（颜色+形状）
-- `填充红色圆形`（带填充的图形）
+### 扩展编辑功能
 
-### 颜色选择
-- `选择红色` / `选择绿色` / `选择蓝色` / `选择黄色`
-- `选择黑色` / `选择白色` / `选择橙色` / `选择紫色`
-- `选择粉色` / `选择灰色`
+在 `src/components/ImageDisplay.tsx` 的工具栏区域添加新的编辑按钮。
 
-### 工具选择
-- `选择直线工具` / `选择矩形工具` / `选择圆形工具`
-- `选择椭圆工具` / `选择三角形工具`
-
-### 操作指令
-- `清除画布` / `清空画布` / `擦除画布`
-- `撤销` / `后退`
-- `重做` / `前进`
-
-### 模糊指令
-- `画图形` / `画图` / `画图案`（随机绘制一个形状）
-
-## 📁 项目结构
-
-```
-├── src/
-│   ├── components/
-│   │   ├── CommandHistory.tsx   # 指令历史记录组件
-│   │   ├── DrawingCanvas.tsx    # Canvas 绘图组件
-│   │   ├── HelpPanel.tsx        # 帮助面板组件
-│   │   └── VoiceStatus.tsx      # 语音状态组件
-│   ├── hooks/
-│   │   └── useVoiceRecognition.ts  # 语音识别 Hook
-│   ├── types/
-│   │   └── index.ts             # TypeScript 类型定义
-│   ├── utils/
-│   │   └── commandParser.ts     # 指令解析器
-│   ├── App.tsx                  # 主应用组件
-│   ├── main.tsx                 # 应用入口
-│   └── index.css                # 全局样式
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
-
-## 🧩 核心模块说明
-
-### useVoiceRecognition Hook
-封装 Web Speech API，提供语音识别功能，处理状态管理和错误处理。
-
-### commandParser
-解析语音指令，将自然语言转换为绘图动作，支持多种形状、颜色和操作指令。
-
-### DrawingCanvas
-Canvas 绘图组件，根据形状数据绘制图形，支持五种基本形状。
-
-## 🌐 浏览器兼容性
-
-| 浏览器 | 支持状态 | 备注 |
-|--------|----------|------|
-| Chrome | ✅ 支持 | 推荐 |
-| Edge | ✅ 支持 | 需要启用 Web Speech API |
-| Firefox | ❌ 不支持 | 不支持 webkitSpeechRecognition |
-| Safari | ⚠️ 部分支持 | 需要 HTTPS |
-
-## 📝 License
+## License
 
 MIT License
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
-## 📧 联系方式
-
-如有问题或建议，欢迎通过 GitHub Issues 反馈。
